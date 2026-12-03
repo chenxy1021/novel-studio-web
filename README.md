@@ -44,7 +44,7 @@
 
 ## 🎬 30 秒看一遍
 
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4"><img src="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro-preview.webp" alt="Novel Studio 36 秒产品短片预览，点击播放带旁白完整版" width="96%"></a></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4"><img src="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro-preview-1080.webp" alt="Novel Studio 36 秒产品短片预览，点击播放带旁白完整版" width="96%"></a></p>
 
 <p align="center"><sub>36 秒产品短片 · 有旁白，点击画面播放 · 演示书为虚构的《雾城夜邮》</sub></p>
 
