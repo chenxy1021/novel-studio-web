@@ -24,6 +24,7 @@
 </p>
 
 <p>
+  <a href="#-watch-in-30-seconds">Watch</a> ·
   <a href="#-screenshots">Screenshots</a> ·
   <a href="#-why-not-another-chat-box">Why Novel Studio</a> ·
   <a href="#-quick-start">Quick Start</a> ·
@@ -38,6 +39,16 @@
 <sub>Captured with the fictional demo book <em>Mist City Night Mail</em> (雾城夜邮) · Light, Dark &amp; System themes</sub>
 
 </div>
+
+---
+
+## 🎬 Watch in 30 Seconds
+
+<p align="center"><video src="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4" controls="controls" width="96%"></video></p>
+
+<p align="center"><sub>36-second product tour · narrated · the demo book <em>Mist City Night Mail</em> is fictional</sub></p>
+
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4">Play or download the MP4</a></p>
 
 ---
 

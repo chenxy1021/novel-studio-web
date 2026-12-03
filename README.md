@@ -24,6 +24,7 @@
 </p>
 
 <p>
+  <a href="#-30-秒看一遍">30 秒短片</a> ·
   <a href="#-界面预览">界面预览</a> ·
   <a href="#-为什么不是又一个聊天框">解决什么痛点</a> ·
   <a href="#-快速开始">快速开始</a> ·
@@ -38,6 +39,16 @@
 <sub>虚构演示书《雾城夜邮》工作台首页 · 支持浅色 / 深色 / 跟随系统三种主题</sub>
 
 </div>
+
+---
+
+## 🎬 30 秒看一遍
+
+<p align="center"><video src="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4" controls="controls" width="96%"></video></p>
+
+<p align="center"><sub>36 秒产品短片 · 有旁白，建议开声音 · 演示书为虚构的《雾城夜邮》</sub></p>
+
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4">直接播放 / 下载 MP4</a></p>
 
 ---
 
