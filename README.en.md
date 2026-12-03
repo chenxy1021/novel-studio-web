@@ -44,9 +44,9 @@
 
 ## 🎬 Watch in 30 Seconds
 
-<p align="center"><video src="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4" controls="controls" width="96%"></video></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4"><img src="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro-preview.webp" alt="Novel Studio 36-second product tour preview, click to play the narrated cut" width="96%"></a></p>
 
-<p align="center"><sub>36-second product tour · narrated · the demo book <em>Mist City Night Mail</em> is fictional</sub></p>
+<p align="center"><sub>36-second product tour · narrated · click the preview to play · the demo book <em>Mist City Night Mail</em> is fictional</sub></p>
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/chenxy1021/novel-studio-web@main/docs/media/novel-studio-intro.mp4">Play or download the MP4</a></p>
 
