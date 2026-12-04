@@ -184,15 +184,33 @@ def load_memory_rows(root: str | os.PathLike) -> dict[str, Any]:
     return _load(root)
 
 
-def _settings_block(project: dict[str, Any], bible: dict[str, Any]) -> str:
-    from .writing import _settings_brief
+def _settings_block(project: dict[str, Any], bible: dict[str, Any], *, text: str = "") -> str:
+    """组装记忆提炼用的人物名录：优先完整给出本章正文命中的人物，其余人折成名录，不截断前 12 人。"""
+    from .continuity import character_line
+    from .memory import aliases_of
 
     chapter = _num(project.get("currentChapter")) + 1
-    brief = _settings_brief(bible, chapter=chapter)
+    chars = [c for c in (bible.get("characters") or []) if isinstance(c, dict) and _text(c.get("name"))]
+    hit_lines: list[str] = []
+    other_names: list[str] = []
+    for c in chars:
+        aliases = aliases_of(c)
+        mentioned = bool(text and any(len(a) >= 2 and a in text for a in aliases))
+        is_core = _text(c.get("importance")) == "核心"
+        if mentioned or (not text and len(hit_lines) < 20) or (is_core and len(hit_lines) < 20):
+            line = character_line(c, chapter=chapter)
+            if line:
+                hit_lines.append(line)
+        else:
+            alias_note = f"({'/'.join(aliases[1:3])})" if len(aliases) > 1 else ""
+            other_names.append(f"{_text(c.get('name'))}{alias_note}")
+    char_block = "\n".join(hit_lines) if hit_lines else "（未登记人物卡）"
+    if other_names:
+        char_block += "\n（其余已登记人物名录，若正文出现请用规范名：" + "、".join(other_names[:120]) + "）"
     return "\n".join([
         f"【作品】{_text(project.get('title'))}｜{_text(project.get('genre'))}｜{_text(project.get('tone'))}",
         f"【一句话】{_text(project.get('logline'))}",
-        "【人物卡】", brief["chars"],
+        "【人物卡】", char_block,
     ])
 
 
@@ -226,7 +244,7 @@ def _chapter_messages(
         "你是长篇网文的记忆编辑。你要把已经写好的这一章提炼成给后续写作使用的记忆："
         "只记录正文里确实发生的事，不推测、不补充设定、不评价文笔。只输出一个 JSON 对象。"
     )
-    user = f"""{_settings_block(project, bible)}
+    user = f"""{_settings_block(project, bible, text=text)}
 
 【本章】第 {chapter} 章《{title}》
 【本章细纲】

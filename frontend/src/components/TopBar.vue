@@ -110,8 +110,10 @@ function openProgress() {
   white-space: nowrap;
 }
 .top__crumb b {
-  font-family: var(--ns-serif);
-  font-size: var(--ns-fs-16);
+  font-family: var(--ns-sans);
+  font-size: var(--ns-fs-14);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .top__hint {

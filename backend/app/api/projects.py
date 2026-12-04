@@ -17,8 +17,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from . import books, extras, memory, review, studio, style
+from . import autopilot, books, extras, memory, review, studio, style
 
 router = APIRouter()
-for _part in (books, studio, style, memory, review, extras):
+for _part in (books, studio, style, memory, review, extras, autopilot):
     router.include_router(_part.router)

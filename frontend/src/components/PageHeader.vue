@@ -32,12 +32,13 @@ withDefaults(defineProps<{ eyebrow?: string; title: string; desc?: string; chip?
   flex: 1;
 }
 .ph h1 {
-  margin: 3px 0 0;
-  font-family: var(--ns-serif);
+  margin: 4px 0 0;
+  font-family: var(--ns-sans);
   font-size: var(--ns-fs-28);
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.25;
+  color: var(--ns-ink);
 }
 .ph p {
   margin: 7px 0 0;

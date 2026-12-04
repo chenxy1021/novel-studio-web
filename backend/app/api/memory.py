@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query
 
+from pydantic import BaseModel
+
 from ..domain import memory as memory_mod
-from ..domain import memory_gen
+from ..domain import memory_gen, recall as recall_mod
 from ..store import chapter as chapters
 from ..store import load_project
 from .deps import book_dir
@@ -66,6 +68,40 @@ def generate_memory_volume(idx: int, body: MemoryGenBody, dir: str) -> dict:
         raise_memory(e)
         raise
     return {"ok": True, **result}
+
+
+class RecallPinBody(BaseModel):
+    chapter: int
+    refChapter: int
+    pin: bool | None = True
+
+
+@router.get("/memory/coverage")
+def memory_coverage(dir: str, chapter: int | None = None) -> dict:
+    """记忆带层级覆盖度（detail / one-line / volume / missing / unwritten）。"""
+    return recall_mod.memory_coverage(book_dir(dir), current_chapter=chapter)
+
+
+@router.get("/memory/recall/preview")
+def recall_preview(dir: str, chapter: int, window: int | None = None) -> dict:
+    """预演写第 N 章时 L3 自动召回的远章片段（与提示词同源）。"""
+    kwargs = {"window": window} if window is not None else {}
+    return recall_mod.recall_for_chapter(book_dir(dir), chapter, **kwargs)
+
+
+@router.post("/memory/index/rebuild")
+def rebuild_memory_index(dir: str) -> dict:
+    """全量重建本书的 L3 远端记忆索引。"""
+    return recall_mod.rebuild_index(book_dir(dir))
+
+
+@router.post("/memory/recall/pin")
+def pin_memory_recall(body: RecallPinBody, dir: str) -> dict:
+    """固定（pin=true）、排除（pin=false）或清除（pin=null）某远章。"""
+    try:
+        return recall_mod.pin_recall(book_dir(dir), body.chapter, body.refChapter, body.pin)
+    except ValueError as e:
+        raise bad_request(str(e)) from e
 
 
 @router.post("/memory/generate")

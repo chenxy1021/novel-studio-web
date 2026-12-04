@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 from ..store import load_bible, project_lock, save_bible
@@ -195,7 +196,7 @@ def _append_status(character: dict[str, Any], chapter: int, status: Any, note: s
         # 第一次记变化：变化前的 status 就是出场时的状态，先存下来再往前推。
         character["appearanceStatus"] = previous
     kept.append({"chapter": chapter, "status": label, "note": note})
-    character["statusLog"] = sorted(kept, key=lambda r: r["chapter"])[-40:]
+    character["statusLog"] = sorted(kept, key=lambda r: r["chapter"])[-200:]
     character["status"] = label
     character["statusAt"] = chapter
     if label in _GONE_STATUS:
@@ -418,7 +419,7 @@ def _append_move(character: dict[str, Any], chapter: int, place: str, note: str)
     if current == place:
         if hist and hist[-1]["place"] == place:
             hist[-1]["chapter"] = max(hist[-1]["chapter"], chapter)
-            character["locationHistory"] = hist[-40:]
+            character["locationHistory"] = hist[-200:]
             character["locationAt"] = max(_num(character.get("locationAt")), chapter)
             return False
         character["location"] = place
@@ -428,7 +429,7 @@ def _append_move(character: dict[str, Any], chapter: int, place: str, note: str)
     if hist:
         hist = [r for r in hist if not (r["chapter"] == chapter and r["place"] == place)]
     hist.append({"chapter": chapter, "place": place, "note": note})
-    character["locationHistory"] = hist[-40:]
+    character["locationHistory"] = hist[-200:]
     character["location"] = place
     character["locationAt"] = chapter
     return True
@@ -440,7 +441,7 @@ def _append_transfer(item: dict[str, Any], chapter: int, to: str, note: str) -> 
     if log and log[-1]["chapter"] == chapter and log[-1]["to"] == to:
         return False
     log.append({"chapter": chapter, "from": current, "to": to, "note": note})
-    item["transferLog"] = log[-40:]
+    item["transferLog"] = log[-200:]
     item["holder"] = to
     item["holderAt"] = chapter
     return True
@@ -776,7 +777,7 @@ def undo_chapter(root: str | os.PathLike, chapter: int) -> dict[str, int]:
                 continue
             kept = [r for r in hist if _num(r.get("chapter")) != n]
             if hit:
-                c["locationHistory"] = kept[-40:]
+                c["locationHistory"] = kept[-200:]
             if _num(c.get("locationAt")) == n:
                 if kept:
                     c["location"] = _text(kept[-1].get("place"))
@@ -793,7 +794,7 @@ def undo_chapter(root: str | os.PathLike, chapter: int) -> dict[str, int]:
             if hit or _num(it.get("holderAt")) == n:
                 kept = [r for r in log if _num(r.get("chapter")) != n]
                 if hit:
-                    it["transferLog"] = kept[-40:]
+                    it["transferLog"] = kept[-200:]
                 if _num(it.get("holderAt")) == n:
                     if kept:
                         it["holder"] = _text(kept[-1].get("to"))
@@ -899,7 +900,7 @@ def continuity_trail_text(bible: dict[str, Any]) -> str:
     避免同一事实在提示词里出现三次。
     """
     lines: list[str] = []
-    for c in (bible.get("characters") or [])[:40]:
+    for c in bible.get("characters") or []:
         if not isinstance(c, dict):
             continue
         hist = location_history(c)
@@ -910,7 +911,7 @@ def continuity_trail_text(bible: dict[str, Any]) -> str:
             for r in hist[-6:]
         )
         lines.append(f"- {_text(c.get('name'))} 轨迹：{tail}")
-    for it in (bible.get("items") or [])[:40]:
+    for it in bible.get("items") or []:
         if not isinstance(it, dict):
             continue
         log = transfer_log(it)
@@ -929,7 +930,7 @@ def continuity_trail_text(bible: dict[str, Any]) -> str:
 def continuity_state_text(bible: dict[str, Any], chapter: int) -> str:
     """「截至第 N 章」的人物位置与物品去向；只列有记录的，避免整表灌进提示词。"""
     lines: list[str] = []
-    for c in (bible.get("characters") or [])[:40]:
+    for c in bible.get("characters") or []:
         if not isinstance(c, dict):
             continue
         place, as_of = character_location(c)
@@ -943,7 +944,7 @@ def continuity_state_text(bible: dict[str, Any], chapter: int) -> str:
         if tail:
             line += f"；轨迹：{tail}"
         lines.append(line)
-    for it in (bible.get("items") or [])[:40]:
+    for it in bible.get("items") or []:
         if not isinstance(it, dict):
             continue
         bits = []
@@ -964,6 +965,151 @@ def continuity_state_text(bible: dict[str, Any], chapter: int) -> str:
     return "\n".join(lines)
 
 
+def check_outline_conflicts(
+    bible: dict[str, Any], chapter: Any, outline_row: Any = None,
+) -> list[dict[str, Any]]:
+    """写前细纲冲突检查：在花 token 写正文之前，把离场人物复活、信息差剧透、已毁物品拦截在细纲阶段。"""
+    n = _num(chapter)
+    row = outline_row if isinstance(outline_row, dict) else {}
+    if not n or not row:
+        return []
+    parts = [
+        _text(row.get("title")),
+        _text(row.get("openingState")),
+        _text(row.get("endingState")),
+        *[_text(x) for x in (row.get("beats") or [])],
+        *[_text(x) for x in (row.get("mustInclude") or [])],
+    ]
+    blob = "\n".join(p for p in parts if p)
+    if not blob:
+        return []
+
+    out: list[dict[str, Any]] = []
+    # 1. 已离场人物出现在细纲中，且细纲未交代回忆/遗体/传闻/诈死/复活
+    for c in bible.get("characters") or []:
+        if not isinstance(c, dict):
+            continue
+        gone = gone_at(c, n)
+        if gone is None:
+            continue
+        name = _text(c.get("name"))
+        aliases = [name] + [_text(a) for a in (c.get("aliases") or []) if _text(a)]
+        matched = next((a for a in aliases if len(a) >= 2 and a in blob), "")
+        if not matched:
+            continue
+        if _conflict_excused(blob):
+            continue
+        current, at = gone
+        label = _STATUS_LABELS.get(current, current)
+        out.append({
+            "severity": "high",
+            "code": "outline-gone-character",
+            "message": (
+                f"细纲点名「{name}」，但他已在第{at}章{label}" if at else f"细纲点名「{name}」，但他已经{label}"
+            ),
+            "hint": "若是回忆、遗体、传闻、诈死或复活，请在细纲里明确写清手段/入口；否则删掉该人物出场",
+            "chapter": n,
+            "who": name,
+        })
+
+    # 2. 已损毁/遗失的关键物品出现在细纲中
+    _BROKEN = ("已毁", "毁坏", "碎裂", "粉碎", "销毁", "损毁", "遗失")
+    for it in bible.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        name = _text(it.get("name"))
+        state = _text(it.get("state"))
+        if not name or len(name) < 2 or name not in blob:
+            continue
+        if any(k in state for k in _BROKEN) and not any(k in blob for k in ("修复", "重铸", "碎片", "残片", "回忆", "找到")):
+            out.append({
+                "severity": "mid",
+                "code": "outline-broken-item",
+                "message": f"细纲用到物品「{name}」，但账本当前状态为「{state}」",
+                "hint": "确认是否要先写修复/找回过程，或仅作残片/回忆提及",
+                "chapter": n,
+                "item": name,
+            })
+
+    # 3. 信息差预警：不知道某事的人物与该主题同时出现在细纲中
+    for gap in bible.get("infoGaps") or []:
+        if not isinstance(gap, dict):
+            continue
+        topic = _text(gap.get("topic") or gap.get("fact") or gap.get("name"))
+        unknows = _text(gap.get("unknows") or gap.get("whoDoesNotKnow"))
+        if not topic or len(topic) < 2 or topic not in blob or not unknows:
+            continue
+        for who in [x.strip() for x in re.split(r"[、,，/\s]+", unknows) if len(x.strip()) >= 2]:
+            if who in blob:
+                out.append({
+                    "severity": "info",
+                    "code": "outline-info-gap",
+                    "message": f"信息差提醒：「{who}」目前并不知道「{topic}」",
+                    "hint": "若本章不是正式揭晓，注意别在对话或心理活动里提前剧透",
+                    "chapter": n,
+                    "who": who,
+                })
+                break
+    return out
+
+
+def check_timeline_and_plot_loop(
+    root: str | os.PathLike,
+    chapter: Any,
+    *,
+    lookback: int = 5,
+) -> list[dict[str, Any]]:
+    """故事时间单调性校验 + Plot Loop（连续多章原地打转）检测。"""
+    from .memory import load_memory_rows
+
+    n = _num(chapter)
+    if n <= 1:
+        return []
+    by_chapter = load_memory_rows(root)["byChapter"]
+    out: list[dict[str, Any]] = []
+
+    # 1. 非回忆章故事时间单调性（仅提取明确的「第 N 天/夜/日/年」）
+    def _extract_day(st: str) -> tuple[str, int] | None:
+        m = re.search(r"第\s*(\d+)\s*(天|日|夜|年)", st or "")
+        return (m.group(2), int(m.group(1))) if m else None
+
+    cur = by_chapter.get(n) or {}
+    if cur and not cur.get("isFlashback"):
+        cur_t = _extract_day(_text(cur.get("storyTime")))
+        if cur_t:
+            for prev_ch in range(n - 1, max(0, n - 10), -1):
+                prev = by_chapter.get(prev_ch) or {}
+                if not prev or prev.get("isFlashback"):
+                    continue
+                prev_t = _extract_day(_text(prev.get("storyTime")))
+                if prev_t and prev_t[0] == cur_t[0] and cur_t[1] < prev_t[1]:
+                    out.append({
+                        "severity": "mid",
+                        "code": "timeline-time-regression",
+                        "message": f"第{n}章故事时间「{_text(cur.get('storyTime'))}」早于第{prev_ch}章「{_text(prev.get('storyTime'))}」",
+                        "hint": "若非回忆/倒叙，请调整 storyTime 或标为回忆章",
+                        "chapter": n,
+                    })
+                break
+
+    # 2. Plot Loop：最近 lookback 章是否连续困在同一地点且事件高度雷同
+    recent = [by_chapter.get(ch) for ch in range(max(1, n - lookback), n) if by_chapter.get(ch)]
+    if len(recent) >= 4:
+        place_sets = [set(_text(p) for p in (r.get("places") or []) if _text(p)) for r in recent if r]
+        non_empty = [ps for ps in place_sets if ps]
+        if len(non_empty) >= 4:
+            common = set.intersection(*non_empty)
+            if common:
+                out.append({
+                    "severity": "info",
+                    "code": "plot-loop-warning",
+                    "message": f"近 {len(non_empty)} 章连续停留在「{'、'.join(sorted(common)[:2])}」，注意避免剧情原地打转",
+                    "hint": "下一批细纲建议主动换场、推进新冲突或触发到期伏笔",
+                    "chapter": n,
+                })
+    return out
+
+
 __all__ = [
     "ENFORCE_CLASSES",
     "ENFORCE_HINTS",
@@ -977,6 +1123,8 @@ __all__ = [
     "transfer_log",
     "apply_continuity",
     "chapter_conflicts",
+    "check_outline_conflicts",
+    "check_timeline_and_plot_loop",
     "gone_at",
     "status_label",
     "continuity_rules_text",

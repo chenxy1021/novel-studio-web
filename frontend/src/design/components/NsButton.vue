@@ -86,15 +86,34 @@ withDefaults(
   border-color: #000;
 }
 .ns-btn--pink {
-  background: var(--ns-pink);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--ns-pink) 0%, var(--ns-pink-2) 100%);
   border-color: var(--ns-pink);
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 8px -2px light-dark(rgba(79, 70, 229, 0.45), rgba(99, 102, 241, 0.5));
+}
+.ns-btn--pink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
 }
 .ns-btn--pink:hover:not(:disabled) {
-  background: var(--ns-pink-2);
+  background: linear-gradient(135deg, var(--ns-pink-2) 0%, var(--ns-pink) 100%);
   border-color: var(--ns-pink-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 16px -4px light-dark(rgba(79, 70, 229, 0.55), rgba(99, 102, 241, 0.6));
+  transform: translateY(-1px);
+}
+.ns-btn--pink:hover:not(:disabled)::after {
+  transform: translateX(120%);
 }
 .ns-btn--danger {
   background: transparent;

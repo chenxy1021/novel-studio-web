@@ -361,12 +361,16 @@ def _detail_messages(
     glossary = _section_text(pack, "glossary") or "（无）"
     continuity_text = _section_text(pack, "continuity")
     chapter_memory = _section_text(pack, "chapter-memory") or "（最近几章还没有记忆）"
+    recall_text = _section_text(pack, "recall")
+    fs_origin = _section_text(pack, "foreshadow-origin")
     related_chapters = _section_text(pack, "related-chapters")
     volume_memory_text = _section_text(pack, "volume-memory") or "（前面各卷还没做卷摘要）"
     timeline = _section_text(pack, "timeline") or "（还没有故事内时间记录）"
     gone_block = f"\n【本章已离场】\n{gone_cast}\n" if gone_cast else ""
     org_block = f"\n【组织架构】\n{orgs}\n" if orgs else ""
     career_block = f"\n【职业等级】\n{careers}\n" if careers else ""
+    recall_block = f"\n【远端回查（较早章节自动召回；只作事实依据）】\n{recall_text}\n" if recall_text else ""
+    fs_origin_block = f"\n【到期伏笔埋设原文（回收时务必呼应原细节）】\n{fs_origin}\n" if fs_origin else ""
     related_block = f"\n【相关章节（远章参考）】\n{related_chapters}\n" if related_chapters else ""
 
     continuity = _skill_modules(root, skills, ("continuity",))
@@ -497,7 +501,7 @@ openingState / endingState 都要写具体地点（如「打铁铺门槛」）�
 
 【近章记忆（写新章必须接上）】
 {chapter_memory}
-{related_block}
+{recall_block}{fs_origin_block}{related_block}
 【前面各卷摘要】
 {volume_memory_text}
 
@@ -571,12 +575,16 @@ def _prose_messages(
     foreshadow_rest = _section_text(pack, "foreshadow-open")
     continuity_text = _section_text(pack, "continuity")
     chapter_memory = _section_text(pack, "chapter-memory") or "（最近几章还没有记忆）"
+    recall_text = _section_text(pack, "recall")
+    fs_origin = _section_text(pack, "foreshadow-origin")
     related_chapters = _section_text(pack, "related-chapters")
     volume_memory_text = _section_text(pack, "volume-memory") or "（前面各卷还没做卷摘要）"
     timeline = _section_text(pack, "timeline") or "（还没有故事内时间记录）"
     gone_block = f"\n【本章已离场】\n{gone_cast}\n" if gone_cast else ""
     org_block = f"\n【组织架构】\n{orgs}\n" if orgs else ""
     career_block = f"\n【职业等级】\n{careers}\n" if careers else ""
+    recall_block = f"\n【远端回查（较早章节自动召回；只作事实依据）】\n{recall_text}\n" if recall_text else ""
+    fs_origin_block = f"\n【到期伏笔埋设原文（回收时务必呼应原细节）】\n{fs_origin}\n" if fs_origin else ""
     related_block = f"\n【相关章节（远章参考）】\n{related_chapters}\n" if related_chapters else ""
 
     platform_text = _section_text(pack, "platform")
@@ -669,7 +677,7 @@ def _prose_messages(
 
 【近章记忆（写新章必须接上）】
 {chapter_memory}
-{related_block}
+{recall_block}{fs_origin_block}{related_block}
 【前面各卷摘要】
 {volume_memory_text}
 

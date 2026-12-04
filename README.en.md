@@ -63,6 +63,7 @@ The real bottleneck in writing a 100-chapter serial with LLMs isn't generating 2
 | **Dropped foreshadowing** | Threads planted in ch. 3 and forgotten by ch. 40 | **Foreshadowing gate + Chapter Graph**: prose generation requires active threads; core/volume/plot layers tracked with due-chapter reminders |
 | **Broken state after manual edits** | Editing prose externally leaves AI memory stale | **Markdown-first + fingerprint sync**: `sha256` detects external edits and re-syncs chapter memory and character states on demand |
 | **Context bloat & dilution** | Long bibles drown out scene instructions | **Entity resolution + stage budgets**: only relevant entities expand in full; overflow collapses into a roster and prose stage tightens background budgets |
+| **1,000-chapter review fatigue** | Either blind autopilot or clicking approve every chapter | **Background Autopilot + Tiered Human Gates**: normal chapters auto-heal & archive; volume ends, core payoffs, and core cast fates pause for you |
 
 ---
 
@@ -181,6 +182,12 @@ Built for real serial-fiction edge cases:
 - **Rolling plan**: when writing passes the last planned volume, appends the next volume outline and batch beats from your compass (`compassText`), book outline, and recent 6 chapter memories without touching existing chapters.
 - **Chapter graph & related chapters**: deterministic scoring across cast overlap, foreshadowing, and state continuity builds both the visual graph and far-chapter recommendations.
 - **Manual-edit sync**: detects `edited`, `untracked`, and `memory-stale` chapters by `sha256` fingerprint and runs `undo → re-extract memory → reapply` per chapter.
+
+### 5. Autopilot Engine, L3/L4 Memory & Live Wiki
+- **Persistent background Autopilot**: run batches in the backend (`beats → pre-check → prose → deterministic check → auto-repair → tiered archive`), surviving browser closes with pause/resume support.
+- **Tiered human gates**: normal chapters with clean checks auto-archive; volume endings, core foreshadowing payoffs, core character life/death changes, and unhealed hard issues queue in "Needs Your Call".
+- **1,000-chapter anti-retcon upgrades**: removed 40-entity caps; added **L3 far-chapter recall** (entity table + SQLite FTS5 trigram + LIKE) and **L4 foreshadowing origin excerpts** (quotes planting prose directly on payoff), plus pre-write outline conflict checks, story-time monotonicity, and plot-loop detection.
+- **Live Wiki**: read-only, instant-search encyclopedia of all characters, items, locations, factions, rules, and foreshadowing threads.
 
 ---
 

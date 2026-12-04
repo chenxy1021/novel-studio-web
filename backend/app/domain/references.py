@@ -70,6 +70,8 @@ SECTION_LIMITS = {
     "org-structure": 1200,
     "career-levels": 900,
     "related-chapters": 700,
+    "recall": 2400,
+    "foreshadow-origin": 1200,
 }
 #: 正文阶段（stage="prose"）的收口上限：背景类条目适当收紧，避免稀释正文注意力。
 PROSE_SECTION_LIMITS = {
@@ -474,7 +476,7 @@ def _character_text(bible: dict[str, Any], *, hot: Any = "", recent: set[str] | 
         return normalize_status(character_status_at(c)["current"]) in _GONE_STATUS
 
     ranked: list[tuple[int, int, str, str]] = []
-    for i, c in enumerate((bible.get("characters") or [])[:40]):
+    for i, c in enumerate(bible.get("characters") or []):
         if not isinstance(c, dict):
             continue
         line = character_line(c, chapter=chapter or None)
@@ -526,7 +528,7 @@ def _gone_text(bible: dict[str, Any], chapter: int, *, hot: Any = None) -> tuple
 
 def _rule_text(bible: dict[str, Any], *, hot: Any = "") -> tuple[str, int, int]:
     rows: list[tuple[int, int, str]] = []
-    for i, r in enumerate((bible.get("rules") or [])[:40]):
+    for i, r in enumerate(bible.get("rules") or []):
         line = rule_line(r)
         if not line:
             continue
@@ -540,7 +542,7 @@ def _rule_text(bible: dict[str, Any], *, hot: Any = "") -> tuple[str, int, int]:
 def _world_text(bible: dict[str, Any], project: dict[str, Any], *, hot: Any = "") -> tuple[str, int]:
     """世界观条目按相关度排，正文放最后——正文是整块散文，由 _section 按整句收口。"""
     rows: list[tuple[int, int, str]] = []
-    for i, w in enumerate((bible.get("world") or [])[:40]):
+    for i, w in enumerate(bible.get("world") or []):
         name = _text(w.get("name"))
         if name:
             rows.append((0 if _hot(hot, [name]) else 1, i, f"【世界·{name}】{_text(w.get('text'))}"))
@@ -555,7 +557,7 @@ def _world_text(bible: dict[str, Any], project: dict[str, Any], *, hot: Any = ""
 
 def _faction_text(bible: dict[str, Any], *, hot: Any = "", strict: bool = True) -> tuple[str, int, int]:
     rows: list[tuple[int, int, int, str]] = []
-    for i, f in enumerate((bible.get("factions") or [])[:40]):
+    for i, f in enumerate(bible.get("factions") or []):
         name = _text(f.get("name"))
         if not name:
             continue
@@ -585,7 +587,7 @@ def _faction_text(bible: dict[str, Any], *, hot: Any = "", strict: bool = True) 
 
 def _location_text(bible: dict[str, Any], *, hot: Any = "") -> tuple[str, int, int]:
     rows: list[tuple[int, int, int, str]] = []
-    for i, x in enumerate((bible.get("locations") or [])[:40]):
+    for i, x in enumerate(bible.get("locations") or []):
         name = _text(x.get("name"))
         if not name:
             continue
@@ -609,7 +611,7 @@ def _item_text(bible: dict[str, Any], *, hot: Any = "", recent: set[str] | None 
     """物品卡：本章点名的 → 最近出手过/最近出现状态变化的 → 其他。"""
     recent = recent or set()
     rows: list[tuple[int, int, int, str]] = []
-    for i, x in enumerate((bible.get("items") or [])[:40]):
+    for i, x in enumerate(bible.get("items") or []):
         line = item_line(x)
         if not line:
             continue
@@ -739,7 +741,7 @@ def _society_text(bible: dict[str, Any]) -> tuple[str, int]:
 
 def _history_text(bible: dict[str, Any], *, hot: Any = "") -> tuple[str, int, int]:
     rows: list[tuple[int, int, str]] = []
-    for i, row in enumerate((bible.get("history") or [])[:40]):
+    for i, row in enumerate(bible.get("history") or []):
         if not isinstance(row, dict):
             continue
         event = _text(row.get("event") or row.get("name"))
@@ -784,7 +786,7 @@ def _glossary_text(bible: dict[str, Any], *, hot: Any = "", strict: bool = True)
 def _info_gap_text(bible: dict[str, Any], *, hot: Any = "") -> tuple[str, int]:
     """信息差：谁瞒着什么、谁知道、谁不知道、谁以为自己知道。"""
     rows: list[tuple[int, int, str]] = []
-    for i, g in enumerate((bible.get("infoGaps") or [])[:40]):
+    for i, g in enumerate(bible.get("infoGaps") or []):
         if not isinstance(g, dict):
             continue
         secret = _text(g.get("secret"))
@@ -1257,6 +1259,16 @@ def build_reference_pack(
     # 前情：近 8 章详细 + 更早一章一句（已存档摘要折进这一层，不再单独占一段）
     chap_mem, chap_mem_count = _chapter_memory_text(root, n, focus)
     related = _related_block(root, n, limit=5)
+    try:
+        from . import recall as recall_mod
+
+        recall_res = recall_mod.recall_for_chapter(root, n, focus=focus)
+        recall_text = str(recall_res.get("text") or "")
+        recall_count = len(recall_res.get("items") or [])
+        fs_origin_text, fs_origin_count = recall_mod.foreshadow_origin_excerpts(root, n)
+    except Exception:  # noqa: BLE001 - L3 索引异常绝不拖垮写作
+        recall_text, recall_count = "", 0
+        fs_origin_text, fs_origin_count = "", 0
     vol_mem = volume_memory(root, chapter=n)["text"]
     timeline, timeline_count = _timeline_text(root)
 
@@ -1284,6 +1296,9 @@ def build_reference_pack(
         _section("foreshadow-this", "伏笔", "本章应收/应埋",
                  text=fs_this, count=fs_this_count, source="伏笔账",
                  missing=not fs_this, optional=True, stage=stage),
+        _section("foreshadow-origin", "伏笔", "到期伏笔埋设原文",
+                 text=fs_origin_text, count=fs_origin_count, source="埋设章正文原话（L4）",
+                 missing=not fs_origin_text, optional=True, stage=stage),
         _section("foreshadow-open", "伏笔", "其他未收",
                  text=fs_open, count=fs_open_count, source="伏笔账", missing=not fs_open,
                  kept=fs_open_kept, stage=stage),
@@ -1339,6 +1354,9 @@ def build_reference_pack(
         _section("chapter-memory", "前情", "分层前情（近 8 章摘要 + 更早一章一句）",
                  text=chap_mem, count=chap_mem_count, source="ledger/memory + chapters/index",
                  missing=not chap_mem, stage=stage),
+        _section("recall", "前情", "远端回查（L3 自动召回）",
+                 text=recall_text, count=recall_count, source="ledger/ + memory_index",
+                 missing=not recall_text, optional=True, stage=stage),
         _section("related-chapters", "前情", "相关章节",
                  text=related, count=_count_lines(related), source="伏笔 + 章记忆 + 卷",
                  missing=not related, optional=True, stage=stage),

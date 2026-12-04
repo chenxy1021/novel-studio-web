@@ -20,21 +20,21 @@ body {
   font-size: var(--ns-fs-13);
   line-height: var(--ns-lh);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 body::before {
-  /* 极淡的纸纹：两层斜向细线，避免大面积死板的纯色 */
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background-image: repeating-linear-gradient(
-    115deg,
-    light-dark(rgba(28, 26, 23, 0.012), rgba(242, 237, 227, 0.016)) 0 1px,
-    transparent 1px 7px
-  );
   z-index: 0;
+  background:
+    radial-gradient(60% 42% at 50% -8%, light-dark(rgba(79, 70, 229, 0.08), rgba(99, 102, 241, 0.14)) 0%, transparent 72%),
+    radial-gradient(35% 30% at 88% 12%, light-dark(rgba(14, 165, 233, 0.05), rgba(56, 189, 248, 0.08)) 0%, transparent 70%),
+    radial-gradient(circle at 1px 1px, light-dark(rgba(17, 24, 39, 0.045), rgba(255, 255, 255, 0.04)) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
 a {
@@ -93,6 +93,28 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ns-s4);
+}
+
+.ns-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ns-s3);
+}
+
+.ns-grid-2-1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: var(--ns-s5);
+  align-items: start;
+}
+
+@media (max-width: 1020px) {
+  .ns-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ns-grid-2-1 {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 860px) {
@@ -159,6 +181,20 @@ button {
 }
 .ns-skip:focus {
   top: 12px;
+}
+
+/* 页面切换淡入上浮动画 */
+.ns-page-fade-enter-active,
+.ns-page-fade-leave-active {
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ns-page-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.ns-page-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 /* 统一的内容页容器：新页面用它，旧页面保留各自的 scoped .page */

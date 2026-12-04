@@ -168,11 +168,76 @@ CREATE TABLE IF NOT EXISTS ledger (
     PRIMARY KEY (book_id, kind, seq)
 );
 
+CREATE TABLE IF NOT EXISTS memory_docs (
+    book_id TEXT NOT NULL,
+    chapter INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    title TEXT,
+    chars INTEGER NOT NULL DEFAULT 0,
+    text TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (book_id, kind, chapter)
+);
+
+CREATE TABLE IF NOT EXISTS memory_entities (
+    book_id TEXT NOT NULL,
+    chapter INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    canonical TEXT NOT NULL,
+    PRIMARY KEY (book_id, chapter, kind, name)
+);
+
+CREATE TABLE IF NOT EXISTS memory_index_meta (
+    book_id TEXT PRIMARY KEY,
+    built_at TEXT NOT NULL,
+    source_hash TEXT NOT NULL,
+    schema_version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS memory_recall_pins (
+    book_id TEXT NOT NULL,
+    chapter INTEGER NOT NULL,
+    ref_chapter INTEGER NOT NULL,
+    mode TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (book_id, chapter, ref_chapter)
+);
+
+CREATE TABLE IF NOT EXISTS autopilot_jobs (
+    id TEXT PRIMARY KEY,
+    book_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    data_json TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    ended_at TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_ledger_book_kind ON ledger(book_id, kind, seq);
 CREATE INDEX IF NOT EXISTS idx_foreshadows_book_status ON foreshadows(book_id, status);
 CREATE INDEX IF NOT EXISTS idx_timeline_book_chapter ON timeline_events(book_id, chapter);
 CREATE INDEX IF NOT EXISTS idx_writing_runs_book ON writing_runs(book_id, run_id);
+CREATE INDEX IF NOT EXISTS idx_mem_entity ON memory_entities(book_id, canonical, chapter);
+CREATE INDEX IF NOT EXISTS idx_autopilot_book ON autopilot_jobs(book_id, started_at);
 """
+
+_FTS_SCHEMA = """
+CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(
+    text,
+    book_id UNINDEXED,
+    chapter UNINDEXED,
+    kind UNINDEXED,
+    tokenize = 'trigram'
+);
+"""
+
+
+def fts_available(conn: sqlite3.Connection) -> bool:
+    row = conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='memory_fts'"
+    ).fetchone()
+    return row is not None
 
 
 def _ensure_schema(conn: sqlite3.Connection, path: Path) -> None:
@@ -183,6 +248,10 @@ def _ensure_schema(conn: sqlite3.Connection, path: Path) -> None:
         if key in _ready:
             return
         conn.executescript(SCHEMA)
+        try:
+            conn.executescript(_FTS_SCHEMA)
+        except sqlite3.OperationalError:
+            pass
         conn.commit()
         _ready.add(key)
 
@@ -238,6 +307,11 @@ _BOOK_TABLES = (
     "relations",
     "writing_runs",
     "ledger",
+    "memory_docs",
+    "memory_entities",
+    "memory_index_meta",
+    "memory_recall_pins",
+    "autopilot_jobs",
 )
 
 

@@ -33,6 +33,23 @@ withDefaults(
   border-radius: var(--ns-r-lg);
   box-shadow: var(--ns-shadow-1);
   overflow: hidden;
+  animation: ns-card-in 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+@keyframes ns-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ns-card:hover {
+  border-color: var(--ns-line-2);
+  box-shadow: var(--ns-shadow-2);
+  transform: translateY(-1px);
 }
 .ns-card--paper {
   background: var(--ns-paper-2);
@@ -59,12 +76,13 @@ withDefaults(
   flex: 1;
 }
 .ns-card h3 {
-  margin: 2px 0 0;
-  font-family: var(--ns-serif);
+  margin: 3px 0 0;
+  font-family: var(--ns-sans);
   font-size: var(--ns-fs-16);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: var(--ns-lh-tight);
+  color: var(--ns-ink);
 }
 .ns-card__desc {
   margin: 5px 0 0;

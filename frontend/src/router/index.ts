@@ -8,6 +8,7 @@ export type TabGroup = '工作台' | '写作' | '规划' | '资料' | '系统'
  */
 export const TABS = [
   { name: 'overview', path: 'overview', label: '今日', glyph: '◐', hint: '现在该做什么', group: '工作台' as TabGroup, key: 'h' },
+  { name: 'autopilot', path: 'autopilot', label: '托管', glyph: '⚡', hint: '全自动写作 · 分级审核', group: '工作台' as TabGroup, key: 'a' },
   { name: 'workflow', path: 'workflow', label: '开书', glyph: '✍', hint: '大纲 → 设定 → 伏笔 → 写作', group: '工作台' as TabGroup, key: 'n' },
   { name: 'style', path: 'style', label: '文风', glyph: '✎', hint: '默认写法 · 作家参照', group: '工作台' as TabGroup, key: 'w' },
   { name: 'progress', path: 'progress', label: '进度', glyph: '▦', hint: '逐章审阅、体检、存档', group: '写作' as TabGroup, key: 'p' },
@@ -16,6 +17,7 @@ export const TABS = [
   { name: 'detail', path: 'detail', label: '细纲', glyph: '☰', hint: '按段规划 · 段落纲', group: '规划' as TabGroup, key: 'd' },
   { name: 'foreshadow', path: 'foreshadow', label: '伏笔', glyph: '◇', hint: '埋了什么，什么时候收', group: '规划' as TabGroup, key: 'f' },
   { name: 'characters', path: 'characters', label: '人物', glyph: '人', hint: '谁在推动故事', group: '资料' as TabGroup, key: 'c' },
+  { name: 'wiki', path: 'wiki', label: '百科', glyph: '❖', hint: '实时世界百科全书', group: '资料' as TabGroup, key: 'k' },
   { name: 'org', path: 'org', label: '组织', glyph: '网', hint: '组织架构 · 职业等级', group: '资料' as TabGroup, key: 'g' },
   { name: 'memory', path: 'memory', label: '记忆', glyph: '◷', hint: '时间线 · 前情 · 回查', group: '资料' as TabGroup, key: 'm' },
   { name: 'setup', path: 'setup', label: '设定', glyph: '⚙', hint: '规则、势力与资料', group: '资料' as TabGroup, key: 's' },
